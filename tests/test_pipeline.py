@@ -95,3 +95,27 @@ def test_subgroup_performance_keeps_edge_values():
     sizes = subgroups.groupby("subgroup_type")["records"].sum()
 
     assert (sizes == len(x)).all()
+
+
+class _FixedProbability:
+    def __init__(self, probability):
+        self.probability = probability
+
+    def predict_proba(self, x):
+        import numpy as np
+
+        return np.array([[1 - self.probability, self.probability]] * len(x))
+
+
+def test_predict_patient_uses_custom_threshold():
+    patient = {feature: 1 for feature in NUMERIC_FEATURES}
+    model = _FixedProbability(0.35)
+
+    assert predict_patient(model, patient)["risk_label"] == "Lower Risk"
+    assert predict_patient(model, patient, threshold=0.3)["risk_label"] == "Higher Risk"
+
+
+def test_predict_patient_rejects_invalid_threshold():
+    patient = {feature: 1 for feature in NUMERIC_FEATURES}
+    with pytest.raises(ValueError):
+        predict_patient(_FixedProbability(0.5), patient, threshold=1.5)
