@@ -76,3 +76,22 @@ def test_external_validation_metrics_on_matching_schema():
 
     assert external_metrics["model"] == "External Validation"
     assert 0 <= external_metrics["roc_auc"] <= 1
+
+
+class _AlwaysPositive:
+    def predict(self, x):
+        return [1] * len(x)
+
+
+def test_subgroup_performance_keeps_edge_values():
+    import pandas as pd
+
+    x = pd.DataFrame({feature: [1.0] * 4 for feature in NUMERIC_FEATURES})
+    x["Age"] = [21, 30, 31, 95]
+    x["BMI"] = [24.95, 25.0, 29.95, 85.0]
+    y = pd.Series([1, 0, 1, 1])
+
+    subgroups = subgroup_performance(_AlwaysPositive(), x, y)
+    sizes = subgroups.groupby("subgroup_type")["records"].sum()
+
+    assert (sizes == len(x)).all()

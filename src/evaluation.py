@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from sklearn.metrics import (
     brier_score_loss,
@@ -90,15 +91,14 @@ def subgroup_performance(
     evaluation_df["prediction"] = model.predict(x_test)
     evaluation_df["age_group"] = pd.cut(
         evaluation_df["Age"],
-        bins=[20, 30, 45, 90],
+        bins=[0, 30, 45, np.inf],
         labels=["21-30", "31-45", "46+"],
-        include_lowest=True,
     )
     evaluation_df["bmi_group"] = pd.cut(
         evaluation_df["BMI"],
-        bins=[0, 24.9, 29.9, 80],
+        bins=[0, 25, 30, np.inf],
         labels=["Normal/Underweight", "Overweight", "Obese"],
-        include_lowest=True,
+        right=False,
     )
 
     rows = []
