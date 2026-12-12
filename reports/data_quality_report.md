@@ -5,6 +5,8 @@
 - Rows: 768
 - Columns: 9
 - Duplicate rows: 0
+- Rows with an Outcome other than 0 or 1: 0
+- Negative values: 0
 - Structural checks passed: Yes
 
 ## Missing Values

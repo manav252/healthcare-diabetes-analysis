@@ -36,6 +36,9 @@ class ValidationResult:
     invalid_zero_counts: dict[str, int]
     incorrect_types: dict[str, str]
     outlier_counts: dict[str, int]
+    # Rows whose Outcome is not 0 or 1, and negative values per numeric column.
+    invalid_outcome_rows: int = 0
+    negative_value_counts: dict[str, int] | None = None
 
     @property
     def passed(self) -> bool:
@@ -44,6 +47,8 @@ class ValidationResult:
             not any(self.missing_values.values())
             and self.duplicate_rows == 0
             and not self.incorrect_types
+            and self.invalid_outcome_rows == 0
+            and not any((self.negative_value_counts or {}).values())
         )
 
 
@@ -86,6 +91,10 @@ def validate_diabetes_data(df: pd.DataFrame) -> ValidationResult:
         invalid_zero_counts=invalid_zero_counts,
         incorrect_types=incorrect_types,
         outlier_counts=find_outliers_iqr(df),
+        invalid_outcome_rows=int((~df[TARGET_COLUMN].isin([0, 1])).sum()) if TARGET_COLUMN in df.columns else 0,
+        negative_value_counts={
+            column: int((df[column] < 0).sum()) for column in df.select_dtypes("number").columns
+        },
     )
 
 
@@ -99,6 +108,8 @@ def validation_to_markdown(result: ValidationResult) -> str:
         f"- Rows: {result.row_count}",
         f"- Columns: {result.column_count}",
         f"- Duplicate rows: {result.duplicate_rows}",
+        f"- Rows with an Outcome other than 0 or 1: {result.invalid_outcome_rows}",
+        f"- Negative values: {sum((result.negative_value_counts or {}).values())}",
         f"- Structural checks passed: {'Yes' if result.passed else 'No'}",
         "",
         "## Missing Values",

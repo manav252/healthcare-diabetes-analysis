@@ -28,6 +28,21 @@ def test_validation_flags_wrong_and_missing_columns():
     assert not result.passed
 
 
+def test_validation_flags_bad_outcomes_and_negative_values():
+    df = load_diabetes_data()
+    df.loc[0, "Outcome"] = 2
+    df.loc[1, "Glucose"] = -5
+
+    result = validate_diabetes_data(df)
+
+    assert result.invalid_outcome_rows == 1
+    assert result.negative_value_counts["Glucose"] == 1
+    assert not result.passed
+    text = validation_to_markdown(result)
+    assert "- Rows with an Outcome other than 0 or 1: 1" in text
+    assert "- Negative values: 1" in text
+
+
 def test_raw_dataset_passes_structural_checks():
     assert validate_diabetes_data(load_diabetes_data()).passed
 
