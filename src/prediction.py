@@ -6,15 +6,21 @@ from typing import Any
 
 import pandas as pd
 
-from src.preprocessing import NUMERIC_FEATURES
+from src.preprocessing import NUMERIC_FEATURES, replace_invalid_zeros
 
 
 def patient_to_frame(patient: dict[str, float | int]) -> pd.DataFrame:
-    """Convert patient input into a model-ready dataframe."""
+    """Convert patient input into a model-ready dataframe.
+
+    As in the training data, a 0 for Glucose, BloodPressure, SkinThickness, Insulin or BMI
+    means "not measured": it becomes a missing value, which the model's imputer fills the same
+    way it did in training, instead of being scored as a real zero.
+    """
     missing = [feature for feature in NUMERIC_FEATURES if feature not in patient]
     if missing:
         raise ValueError(f"Missing patient features: {', '.join(missing)}")
-    return pd.DataFrame([{feature: patient[feature] for feature in NUMERIC_FEATURES}])
+    frame = pd.DataFrame([{feature: patient[feature] for feature in NUMERIC_FEATURES}], dtype=float)
+    return replace_invalid_zeros(frame)
 
 
 def predict_patient(

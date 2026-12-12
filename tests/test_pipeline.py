@@ -47,6 +47,29 @@ def test_patient_to_frame_requires_all_features():
         patient_to_frame({feature: 1 for feature in NUMERIC_FEATURES[:-1]})
 
 
+def test_unmeasured_zeros_are_scored_like_missing_values():
+    patient = {
+        "Pregnancies": 0,
+        "Glucose": 150,
+        "BloodPressure": 72,
+        "SkinThickness": 0,
+        "Insulin": 0,
+        "BMI": 33.0,
+        "DiabetesPedigreeFunction": 0.5,
+        "Age": 45,
+    }
+    frame = patient_to_frame(patient)
+    assert frame[["SkinThickness", "Insulin"]].isna().all(axis=None)
+    assert frame.loc[0, "Pregnancies"] == 0  # a real zero for pregnancies is kept
+
+    df = replace_invalid_zeros(load_diabetes_data())
+    model = compare_models(df, tune=False).best_estimator
+    as_nan = dict(patient, SkinThickness=float("nan"), Insulin=float("nan"))
+    assert predict_patient(model, patient)["probability"] == pytest.approx(
+        predict_patient(model, as_nan)["probability"]
+    )
+
+
 def test_threshold_and_subgroup_reports_are_generated():
     df = replace_invalid_zeros(load_diabetes_data())
     result = compare_models(df, tune=False)
