@@ -2,6 +2,9 @@
 
 ## 2026-12-12
 
+- Subgroup precision, recall and F1 are reported as missing when a subgroup has no positive cases or predictions, instead of 0.
+- Data validation now fails on Outcome values other than 0/1 and on negative measurements, and the quality report lists both.
+- `predict_patient` rejects negative feature values.
 - `predict_patient` now treats 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI as "not measured", the same as in training; such patients were being scored as if the value were really zero.
 - The dashboard accepts 0 for skin thickness and insulin to mean "not measured".
 - Replaced the deprecated `use_container_width` in the dashboard (needs `streamlit>=1.50`).
