@@ -113,9 +113,11 @@ def subgroup_performance(
                     "records": len(group),
                     "outcome_rate": group["Outcome"].mean(),
                     "accuracy": accuracy_score(group["Outcome"], group["prediction"]),
-                    "precision": precision_score(group["Outcome"], group["prediction"], zero_division=0),
-                    "recall": recall_score(group["Outcome"], group["prediction"], zero_division=0),
-                    "f1_score": f1_score(group["Outcome"], group["prediction"], zero_division=0),
+                    # Small subgroups can have no positive cases (or no positive predictions);
+                    # report those metrics as missing rather than as a misleading 0.
+                    "precision": precision_score(group["Outcome"], group["prediction"], zero_division=np.nan),
+                    "recall": recall_score(group["Outcome"], group["prediction"], zero_division=np.nan),
+                    "f1_score": f1_score(group["Outcome"], group["prediction"], zero_division=np.nan),
                 }
             )
     return pd.DataFrame(rows)

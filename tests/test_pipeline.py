@@ -120,6 +120,22 @@ def test_subgroup_performance_keeps_edge_values():
     assert (sizes == len(x)).all()
 
 
+def test_subgroup_without_positive_cases_reports_recall_as_missing():
+    import math
+
+    import pandas as pd
+
+    x = pd.DataFrame({feature: [1.0] * 4 for feature in NUMERIC_FEATURES})
+    x["Age"] = [22, 25, 50, 60]
+    x["BMI"] = [32.0] * 4
+    y = pd.Series([0, 0, 1, 1])  # nobody in the 21-30 group has diabetes
+
+    subgroups = subgroup_performance(_AlwaysPositive(), x, y).set_index("subgroup")
+    assert math.isnan(subgroups.loc["21-30", "recall"])
+    assert subgroups.loc["21-30", "precision"] == 0
+    assert subgroups.loc["46+", "recall"] == 1
+
+
 class _FixedProbability:
     def __init__(self, probability):
         self.probability = probability
