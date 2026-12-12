@@ -20,6 +20,9 @@ def patient_to_frame(patient: dict[str, float | int]) -> pd.DataFrame:
     if missing:
         raise ValueError(f"Missing patient features: {', '.join(missing)}")
     frame = pd.DataFrame([{feature: patient[feature] for feature in NUMERIC_FEATURES}], dtype=float)
+    negative = [feature for feature in NUMERIC_FEATURES if frame.loc[0, feature] < 0]
+    if negative:
+        raise ValueError(f"Patient features cannot be negative: {', '.join(negative)}")
     return replace_invalid_zeros(frame)
 
 
