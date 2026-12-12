@@ -18,7 +18,7 @@ from src.interpretability import (
     shap_summary_available,
 )
 from src.modeling import compare_models
-from src.prediction import predict_patient
+from src.prediction import patient_to_frame, predict_patient
 from src.preprocessing import NUMERIC_FEATURES, replace_invalid_zeros
 from src.validation import validate_diabetes_data
 
@@ -182,8 +182,11 @@ def render_prediction(result) -> None:
         "Pregnancies": col1.number_input("Pregnancies", min_value=0, max_value=20, value=2),
         "Glucose": col2.number_input("Glucose", min_value=1, max_value=250, value=120),
         "BloodPressure": col3.number_input("Blood Pressure", min_value=1, max_value=140, value=72),
-        "SkinThickness": col1.number_input("Skin Thickness", min_value=1, max_value=100, value=23),
-        "Insulin": col2.number_input("Insulin", min_value=1, max_value=900, value=80),
+        # Often not measured (about half the dataset has no insulin value): 0 is scored as missing.
+        "SkinThickness": col1.number_input(
+            "Skin Thickness", min_value=0, max_value=100, value=23, help="Enter 0 if not measured."
+        ),
+        "Insulin": col2.number_input("Insulin", min_value=0, max_value=900, value=80, help="Enter 0 if not measured."),
         "BMI": col3.number_input("BMI", min_value=1.0, max_value=80.0, value=31.5),
         "DiabetesPedigreeFunction": col1.number_input(
             "Diabetes Pedigree Function", min_value=0.01, max_value=3.0, value=0.45
@@ -195,7 +198,7 @@ def render_prediction(result) -> None:
 
     explanation = individual_prediction_explanation(
         result.best_estimator,
-        pd.DataFrame([patient]),
+        patient_to_frame(patient),
     )
     st.dataframe(explanation, use_container_width=True, hide_index=True)
 
