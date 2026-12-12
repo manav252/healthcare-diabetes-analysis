@@ -3,7 +3,7 @@ numpy
 matplotlib
 seaborn
 scikit-learn
-streamlit
+streamlit>=1.50  # width="stretch" replaces use_container_width
 pytest
 joblib
 plotly

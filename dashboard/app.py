@@ -54,7 +54,7 @@ def draw_bar(data: pd.DataFrame, x: str, y: str, title: str) -> None:
     ax.set_ylabel("")
     ax.tick_params(axis="x", rotation=20)
     fig.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
 
 
 def render_overview(df: pd.DataFrame) -> None:
@@ -77,8 +77,8 @@ def render_overview(df: pd.DataFrame) -> None:
             ],
         }
     )
-    st.dataframe(quality, use_container_width=True, hide_index=True)
-    st.dataframe(df.head(20), use_container_width=True)
+    st.dataframe(quality, width="stretch", hide_index=True)
+    st.dataframe(df.head(20), width="stretch")
 
 
 def render_eda(df: pd.DataFrame) -> None:
@@ -93,7 +93,7 @@ def render_eda(df: pd.DataFrame) -> None:
         sns.histplot(data=df, x="Glucose", hue="Outcome", bins=30, kde=True, ax=ax)
         ax.set_title("Glucose Distribution by Outcome")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
 
     col3, col4 = st.columns(2)
     with col3:
@@ -101,13 +101,13 @@ def render_eda(df: pd.DataFrame) -> None:
         sns.boxplot(data=df, x="Outcome", y="BMI", ax=ax)
         ax.set_title("BMI by Diabetes Outcome")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
     with col4:
         fig, ax = plt.subplots(figsize=(8, 4))
         sns.heatmap(df[NUMERIC_FEATURES + ["Outcome"]].corr(), cmap="Blues", ax=ax)
         ax.set_title("Correlation Heatmap")
         fig.tight_layout()
-        st.pyplot(fig, use_container_width=True)
+        st.pyplot(fig, width="stretch")
 
 
 def render_model_performance(result) -> None:
@@ -116,14 +116,14 @@ def render_model_performance(result) -> None:
     numeric_columns = result.metrics.select_dtypes("number").columns
     st.dataframe(
         result.metrics.style.format({column: "{:.3f}" for column in numeric_columns}),
-        use_container_width=True,
+        width="stretch",
     )
 
     col1, col2 = st.columns(2)
     with col1:
         st.dataframe(
             confusion_matrix_frame(result.best_estimator, result.x_test, result.y_test),
-            use_container_width=True,
+            width="stretch",
         )
     with col2:
         importance = feature_importance_frame(result.best_estimator)
@@ -137,7 +137,7 @@ def render_threshold_optimization(result) -> None:
     numeric_columns = threshold_table.select_dtypes("number").columns
     st.dataframe(
         threshold_table.style.format({column: "{:.3f}" for column in numeric_columns}),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -150,7 +150,7 @@ def render_threshold_optimization(result) -> None:
     ax.set_ylabel("Score")
     ax.legend(loc="best")
     fig.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
 
 
 def render_subgroup_performance(result) -> None:
@@ -160,7 +160,7 @@ def render_subgroup_performance(result) -> None:
     numeric_columns = subgroup_table.select_dtypes("number").columns
     st.dataframe(
         subgroup_table.style.format({column: "{:.3f}" for column in numeric_columns}),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -171,7 +171,7 @@ def render_subgroup_performance(result) -> None:
     ax.set_ylabel("Recall")
     ax.tick_params(axis="x", rotation=20)
     fig.tight_layout()
-    st.pyplot(fig, use_container_width=True)
+    st.pyplot(fig, width="stretch")
 
 
 def render_prediction(result) -> None:
@@ -200,7 +200,7 @@ def render_prediction(result) -> None:
         result.best_estimator,
         patient_to_frame(patient),
     )
-    st.dataframe(explanation, use_container_width=True, hide_index=True)
+    st.dataframe(explanation, width="stretch", hide_index=True)
 
 
 def main() -> None:
