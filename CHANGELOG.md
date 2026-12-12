@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12
+
+- `predict_patient` now treats 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI as "not measured", the same as in training; such patients were being scored as if the value were really zero.
+- The dashboard accepts 0 for skin thickness and insulin to mean "not measured".
+- Replaced the deprecated `use_container_width` in the dashboard (needs `streamlit>=1.50`).
+
 ## 2026-12-09
 
 - Fixed BMI and glucose risk bands so values on or between cutoffs (e.g. BMI 24.95) land in the right band and values above the top edge are no longer dropped.
