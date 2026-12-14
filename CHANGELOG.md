@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- External validation now treats 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI as "not measured", as training and `predict_patient` do, so its metrics describe the model as it is actually used.
+
 ## 2026-12-12
 
 - Subgroup precision, recall and F1 are reported as missing when a subgroup has no positive cases or predictions, instead of 0.

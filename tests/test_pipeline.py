@@ -165,3 +165,14 @@ def test_predict_patient_rejects_invalid_threshold():
     patient = {feature: 1 for feature in NUMERIC_FEATURES}
     with pytest.raises(ValueError):
         predict_patient(_FixedProbability(0.5), patient, threshold=1.5)
+
+
+def test_external_validation_treats_zero_measurements_as_missing():
+    df = replace_invalid_zeros(load_diabetes_data())
+    model = compare_models(df, tune=False).best_estimator
+    raw = load_diabetes_data()[NUMERIC_FEATURES + ["Outcome"]]
+    assert (raw["Insulin"] == 0).any()
+
+    scored_raw = evaluate_external_dataset(model, raw)
+    scored_missing = evaluate_external_dataset(model, df[NUMERIC_FEATURES + ["Outcome"]])
+    assert scored_raw == scored_missing
