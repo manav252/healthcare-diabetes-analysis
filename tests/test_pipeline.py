@@ -54,6 +54,13 @@ def test_patient_to_frame_rejects_negative_values():
         patient_to_frame(patient)
 
 
+def test_patient_to_frame_rejects_infinite_values():
+    patient = {feature: 1 for feature in NUMERIC_FEATURES}
+    patient["BMI"] = float("inf")
+    with pytest.raises(ValueError, match="BMI"):
+        patient_to_frame(patient)
+
+
 def test_unmeasured_zeros_are_scored_like_missing_values():
     patient = {
         "Pregnancies": 0,

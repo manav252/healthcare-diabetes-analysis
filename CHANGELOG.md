@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- `predict_patient` rejects infinite feature values with a ValueError naming the feature, instead of failing inside scikit-learn with "Input contains infinity".
+
 ## 2026-12-14
 
 - External validation now treats 0 in Glucose, BloodPressure, SkinThickness, Insulin and BMI as "not measured", as training and `predict_patient` do, so its metrics describe the model as it is actually used.

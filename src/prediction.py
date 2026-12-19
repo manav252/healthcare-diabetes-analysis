@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from src.preprocessing import NUMERIC_FEATURES, replace_invalid_zeros
@@ -23,6 +24,9 @@ def patient_to_frame(patient: dict[str, float | int]) -> pd.DataFrame:
     negative = [feature for feature in NUMERIC_FEATURES if frame.loc[0, feature] < 0]
     if negative:
         raise ValueError(f"Patient features cannot be negative: {', '.join(negative)}")
+    infinite = [feature for feature in NUMERIC_FEATURES if np.isinf(frame.loc[0, feature])]
+    if infinite:
+        raise ValueError(f"Patient features must be finite: {', '.join(infinite)}")
     return replace_invalid_zeros(frame)
 
 
